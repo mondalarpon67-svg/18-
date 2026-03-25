@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta id="viewport-meta" name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <!-- PWA Meta Tags -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#020617">
+    
+    <title>ARPON PROJECT 18+</title>
+    <style>
+        /* Futuristic Tech Fonts */
+        @import url('https://fonts.googleapis.com/css2?family=Michroma&family=Share+Tech+Mono&display=swap');
+
+        * {
+            margin: 0; padding: 0; box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body, html {
+            width: 100%; height: 100%;
+            background-color: #020617; 
+            overflow: hidden; 
+        }
+
+        /* =========================================
+           1. SPLIT DOOR TRANSITION SYSTEM (SMOOTHED)
+        ========================================= */
+        .door {
+            position: fixed; left: 0; width: 100%; height: 50vh;
+            background: #020617; z-index: 2000;
+            /* Changed timing function for buttery smooth opening */
+            transition: transform 1.5s cubic-bezier(0.85, 0, 0.15, 1);
+        }
+        .door::before {
+            content: ''; position: absolute; left: 0; width: 100%; height: 2px;
+            background: #00e5ff; box-shadow: 0 0 15px #00e5ff;
+        }
+        #door-top { top: 0; }
+        #door-top::before { bottom: 0; }
+        
+        #door-bottom { bottom: 0; }
+        #door-bottom::before { top: 0; }
+
+        body.unlocked #door-top { transform: translateY(-100%); }
+        body.unlocked #door-bottom { transform: translateY(100%); }
+        
+        /* Smooth Intro UI Fadeout */
+        body.unlocked #intro-ui { 
+            opacity: 0; 
+            pointer-events: none; 
+            transform: scale(1.1); 
+            transition: all 1s ease-in-out;
+        }
+
+        /* =========================================
+           2. CYBER RAIN
+        ========================================= */
+        .particles {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 2100; overflow: hidden;
+            transition: opacity 1s ease;
+        }
+        body.unlocked .particles { opacity: 0; } /* Smooth fadeout for rain */
+
+        .drop {
+            position: absolute; top: -20px;
+            width: 3px; height: 15px; 
+            background: #00e5ff; border-radius: 50%;
+            box-shadow: 0 0 10px #00e5ff, 0 0 20px #00e5ff;
+            opacity: 0;
+            animation: cyber-fall linear infinite;
+        }
+        
+        /* Rain Drop Timings... */
+        .drop:nth-child(1) { left: 5%; animation-duration: 3.2s; animation-delay: 0.1s; }
+        .drop:nth-child(2) { left: 12%; animation-duration: 4.5s; animation-delay: 1.2s; background: #ff00ea; box-shadow: 0 0 10px #ff00ea; height: 10px; width: 2px; }
+        .drop:nth-child(3) { left: 20%; animation-duration: 2.8s; animation-delay: 0.5s; }
+        .drop:nth-child(4) { left: 28%; animation-duration: 5.1s; animation-delay: 2.1s; }
+        .drop:nth-child(5) { left: 35%; animation-duration: 3.5s; animation-delay: 0.8s; background: #ff00ea; box-shadow: 0 0 10px #ff00ea; }
+        .drop:nth-child(6) { left: 42%; animation-duration: 4.2s; animation-delay: 1.5s; }
+        .drop:nth-child(7) { left: 50%; animation-duration: 2.5s; animation-delay: 0.3s; height: 12px; width: 3px; }
+        .drop:nth-child(8) { left: 58%; animation-duration: 4.8s; animation-delay: 2.5s; }
+        .drop:nth-child(9) { left: 65%; animation-duration: 3.1s; animation-delay: 1.1s; background: #ff00ea; box-shadow: 0 0 10px #ff00ea; height: 8px; width: 2px; }
+        .drop:nth-child(10) { left: 72%; animation-duration: 5.5s; animation-delay: 0.7s; }
+        .drop:nth-child(11) { left: 80%; animation-duration: 3.7s; animation-delay: 1.8s; }
+        .drop:nth-child(12) { left: 88%; animation-duration: 2.9s; animation-delay: 0.4s; background: #ff00ea; box-shadow: 0 0 10px #ff00ea; }
+        .drop:nth-child(13) { left: 95%; animation-duration: 4.1s; animation-delay: 1.9s; height: 10px; width: 2px; }
+        .drop:nth-child(14) { left: 18%; animation-duration: 3.9s; animation-delay: 2.8s; }
+        .drop:nth-child(15) { left: 85%; animation-duration: 4.6s; animation-delay: 0.9s; }
+
+        @keyframes cyber-fall {
+            0% { transform: translateY(-20px) scale(1); opacity: 0; }
+            10% { opacity: 1; }
+            80% { opacity: 1; }
+            100% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+        }
+
+        /* =========================================
+           3. UI LAYOUT & INTRO SCREEN
+        ========================================= */
+        #intro-ui {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 2500; transition: all 1s cubic-bezier(0.25, 1, 0.5, 1);
+            background: transparent; /* Changed to transparent so doors show behind */
+            user-select: none; -webkit-user-select: none;
+        }
+        
+        .top-section {
+            display: flex; flex-direction: column; align-items: center;
+            position: relative; transform: translateY(-8vh);
+        }
+
+        .holo-ring {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 250px; height: 250px; border: 2px dashed rgba(0, 229, 255, 0.3); border-radius: 50%;
+            animation: spin 10s linear infinite; z-index: 1; pointer-events: none;
+        }
+        .holo-ring::before {
+            content: ''; position: absolute; top: -10px; left: -10px; right: -10px; bottom: -10px;
+            border: 2px solid transparent; border-top: 2px solid #ff00ea; border-bottom: 2px solid #ff00ea;
+            border-radius: 50%; animation: spin-reverse 5s linear infinite;
+        }
+
+        @keyframes spin { 0% { transform: translate(-50%, -50%) rotate(0deg); } 100% { transform: translate(-50%, -50%) rotate(360deg); } }
+        @keyframes spin-reverse { 0% { transform: rotate(0deg); } 100% { transform: rotate(-360deg); } }
+
+        .brand-title { font-family: 'Michroma', sans-serif; font-size: 3.5rem; color: #ffffff; letter-spacing: 5px; text-align: center; text-shadow: 0 0 10px #00e5ff, 0 0 20px #00e5ff; margin-bottom: 5px; z-index: 10; }
+        .version-tag { font-family: 'Share Tech Mono', monospace; font-size: 1.2rem; color: #ff00ea; letter-spacing: 8px; z-index: 10; background: rgba(255, 0, 234, 0.1); padding: 5px 20px; border: 1px solid #ff00ea; box-shadow: 0 0 10px rgba(255,0,234,0.3); }
+
+        .bottom-section { display: flex; flex-direction: column; align-items: center; transform: translateY(12vh); height: 80px; justify-content: center; }
+
+        .init-btn {
+            position: relative; z-index: 10; background: rgba(0, 0, 0, 0.5); color: #00e5ff;
+            font-family: 'Michroma', sans-serif; font-size: 1.2rem; padding: 15px 40px; border: none; cursor: pointer; text-transform: uppercase; letter-spacing: 3px;
+            clip-path: polygon(20px 0, 100% 0, calc(100% - 20px) 100%, 0 100%);
+            border: 2px solid #00e5ff; box-shadow: inset 0 0 15px rgba(0, 229, 255, 0.3), 0 0 20px rgba(0, 229, 255, 0.2); transition: all 0.3s ease;
+        }
+        .init-btn::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #00e5ff; z-index: -1; transform: scaleX(0); transform-origin: left; transition: transform 0.3s ease; }
+        .init-btn:active { transform: scale(0.9); color: #000; font-weight: bold; }
+        .init-btn:active::before { transform: scaleX(1); }
+
+        .terminal-box { display: none; flex-direction: column; align-items: center; z-index: 10; width: 100%; min-width: 250px; }
+        .loading-bar-bg { width: 100%; height: 4px; background: rgba(0, 229, 255, 0.2); margin-bottom: 15px; position: relative; overflow: hidden; }
+        .loading-bar-fill { height: 100%; width: 0%; background: #00e5ff; box-shadow: 0 0 10px #00e5ff; transition: width 0.3s ease-out; }
+        .terminal-text { font-family: 'Share Tech Mono', monospace; font-size: 1.1rem; color: #00e5ff; text-align: center; text-shadow: 0 0 5px #00e5ff; letter-spacing: 2px; }
+
+        /* =========================================
+           4. NEW MODE SWITCH OVERLAY (SMOOTH & FAST)
+        ========================================= */
+        #switch-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(2, 6, 23, 0.85); /* Semi-transparent */
+            backdrop-filter: blur(15px); /* Beautiful blur effect */
+            -webkit-backdrop-filter: blur(15px);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 3500; 
+            opacity: 0; /* Hidden by default using opacity */
+            pointer-events: none;
+            transition: opacity 0.4s ease-in-out;
+            user-select: none;
+        }
+        #switch-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        .scan-line {
+            position: absolute; top: 0; left: 0; width: 100%; height: 5px;
+            background: #00e5ff; opacity: 0.5; box-shadow: 0 0 20px #00e5ff, 0 0 40px #00e5ff;
+            animation: scan 1.5s linear infinite;
+        }
+        @keyframes scan {
+            0% { top: 0%; }
+            100% { top: 100%; }
+        }
+
+        #switch-terminal-text {
+            font-size: 1.5rem;
+            animation: pulse-text 1s infinite alternate;
+        }
+        @keyframes pulse-text {
+            0% { opacity: 0.5; transform: scale(0.98); }
+            100% { opacity: 1; transform: scale(1.02); }
+        }
+
+        /* =========================================
+           5. APP IFRAME (NO MORE LAG)
+        ========================================= */
+        #app-iframe {
+            position: fixed; top: 0; left: 0;
+            border: none; z-index: 1000;
+            background: #ffffff;
+            /* Iframe is ALWAYS block now to prevent render lag. Hidden by opacity initially */
+            display: block; 
+            opacity: 0; 
+            transition: opacity 1s ease, transform 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        
+        body.unlocked #app-iframe {
+            opacity: 1; /* Smoothly reveals as doors open */
+        }
+
+        /* =========================================
+           6. DRAGGABLE PC/MOBILE TOGGLE BUTTON
+        ========================================= */
+        #floating-toggle {
+            position: fixed;
+            bottom: 30px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background: rgba(2, 6, 23, 0.85);
+            border: 2px solid #00e5ff;
+            border-radius: 50%;
+            color: #00e5ff;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 16px;
+            font-weight: bold;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: grab;
+            z-index: 3000;
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.5), inset 0 0 8px rgba(0, 229, 255, 0.4);
+            opacity: 0; pointer-events: none; transform: scale(0);
+            user-select: none;
+            touch-action: none; 
+            transition: background 0.3s, opacity 0.5s ease, transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        #floating-toggle.visible {
+            opacity: 1;
+            pointer-events: all;
+            transform: scale(1);
+        }
+        #floating-toggle:active {
+            cursor: grabbing;
+            background: rgba(0, 229, 255, 0.2);
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Split Doors -->
+    <div id="door-top" class="door"></div>
+    <div id="door-bottom" class="door"></div>
+
+    <!-- Cyber Rain -->
+    <div class="particles">
+        <div class="drop"></div><div class="drop"></div><div class="drop"></div><div class="drop"></div><div class="drop"></div>
+        <div class="drop"></div><div class="drop"></div><div class="drop"></div><div class="drop"></div><div class="drop"></div>
+        <div class="drop"></div><div class="drop"></div><div class="drop"></div><div class="drop"></div><div class="drop"></div>
+    </div>
+
+    <!-- Intro UI -->
+    <div id="intro-ui">
+        <div class="top-section">
+            <div class="holo-ring"></div>
+            <h1 class="brand-title">ARPON</h1>
+            <div class="version-tag">ARPON VEDIO STORE</div>
+        </div>
+        
+        <div class="bottom-section">
+            <button class="init-btn" id="start-btn" onclick="initiateSystem()">☠️START SERVER☠️</button>
+
+            <div class="terminal-box" id="intro-terminal">
+                <div class="loading-bar-bg"><div class="loading-bar-fill" id="intro-bar-fill"></div></div>
+                <div class="terminal-text" id="intro-terminal-text">WAITING FOR COMMAND...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mode Switch Overlay (New Design) -->
+    <div id="switch-overlay">
+        <div class="scan-line" id="scan-line"></div>
+        <div class="holo-ring" id="switch-ring" style="width: 150px; height: 150px;"></div>
+        <div class="terminal-box" style="display: flex; transform: translateY(110px); border: none;">
+            <div class="terminal-text" id="switch-terminal-text">SYSTEM RECONFIGURING...</div>
+        </div>
+    </div>
+
+    <!-- MAIN APP IFRAME -->
+    <iframe id="app-iframe" src=""></iframe>
+
+    <!-- FLOATING TOGGLE BUTTON -->
+    <div id="floating-toggle">PC</div>
+
+    <!-- Audio -->
+    <audio id="bg-music" loop>
+        <source src="https://image2url.com/r2/default/audio/1772083154669-7ff8f0c7-5169-4600-bbe8-a4f0f451c96e.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const viewportMeta = document.getElementById('viewport-meta');
+        const music = document.getElementById('bg-music');
+        const startBtn = document.getElementById('start-btn');
+        const introTerminal = document.getElementById('intro-terminal');
+        const introTerminalText = document.getElementById('intro-terminal-text');
+        const introBarFill = document.getElementById('intro-bar-fill');
+        
+        const switchOverlay = document.getElementById('switch-overlay');
+        const switchTerminalText = document.getElementById('switch-terminal-text');
+        const scanLine = document.getElementById('scan-line');
+        const switchRing = document.getElementById('switch-ring');
+
+        const iframe = document.getElementById('app-iframe');
+        const floatingToggle = document.getElementById('floating-toggle');
+
+        const appUrl = "https://premiumhk.netlify.app/";
+        let isDesktopMode = false;
+        let isSwitching = false;
+
+        // -----------------------------------------
+        // ZOOM CONTROL DYNAMICS
+        // -----------------------------------------
+        function enableZoom() {
+            viewportMeta.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes');
+            document.body.style.overflow = "auto";
+            document.documentElement.style.overflow = "auto";
+        }
+
+        function disableZoom() {
+            viewportMeta.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no');
+            document.body.style.overflow = "hidden";
+            document.documentElement.style.overflow = "hidden";
+        }
+
+        function setMobileMode() {
+            disableZoom();
+            iframe.style.width = '100%';
+            iframe.style.height = '100%';
+            iframe.style.transform = 'none';
+            iframe.style.transformOrigin = 'top left';
+        }
+
+        function setDesktopMode() {
+            enableZoom();
+            const screenW = window.innerWidth;
+            const desktopWidth = 1280; 
+            
+            if(screenW < desktopWidth) {
+                const scale = screenW / desktopWidth;
+                iframe.style.width = desktopWidth + 'px';
+                iframe.style.height = (window.innerHeight / scale) + 'px';
+                iframe.style.transform = `scale(${scale})`;
+                iframe.style.transformOrigin = 'top left';
+            } else {
+                iframe.style.width = '100%';
+                iframe.style.height = '100%';
+                iframe.style.transform = 'none';
+            }
+        }
+
+        window.addEventListener('resize', () => {
+            if (isDesktopMode) setDesktopMode();
+            else setMobileMode();
+        });
+
+        // -----------------------------------------
+        // FIRST TIME BOOT SEQUENCE (LAG-FREE)
+        // -----------------------------------------
+        const bootSequence = [
+            { text: "ESTABLISHING SECURE LINK...", progress: 20, time: 500 },
+            { text: "BYPASSING FIREWALLS...", progress: 50, time: 1200 },
+            { text: "INJECTING ARPON SYSTEM...", progress: 85, time: 2000 },
+            { text: "ACCESS GRANTED.", progress: 100, time: 2600 }
+        ];
+
+        function initiateSystem() {
+            music.play().catch(() => console.log("Audio skipped"));
+
+            // Start loading Iframe immediately in background (Opacity is 0)
+            iframe.src = appUrl;
+            
+            startBtn.style.display = 'none';
+            introTerminal.style.display = 'flex';
+
+            bootSequence.forEach(step => {
+                setTimeout(() => {
+                    introTerminalText.innerText = step.text;
+                    introBarFill.style.width = step.progress + "%";
+
+                    if(step.progress === 100) {
+                        setTimeout(openDoors, 600); // Wait a split second after 100%
+                    }
+                }, step.time);
+            });
+        }
+
+        function openDoors() {
+            // Set mobile mode BEFORE revealing iframe to avoid layout jumps
+            setMobileMode(); 
+            
+            // Unlocking the body starts the smooth door and iframe opacity transition together
+            document.body.classList.add('unlocked');
+            
+            setTimeout(() => {
+                // Remove elements from DOM after transition finishes
+                document.getElementById('intro-ui').style.display = 'none';
+                document.getElementById('door-top').style.display = 'none';
+                document.getElementById('door-bottom').style.display = 'none';
+                document.querySelector('.particles').style.display = 'none';
+                
+                // Pop in the draggable button
+                floatingToggle.classList.add('visible'); 
+            }, 1500);
+        }
+
+        // -----------------------------------------
+        // MODE SWITCH LOGIC (INSTANT & BEAUTIFUL)
+        // -----------------------------------------
+        function toggleMode() {
+            if (isSwitching) return; 
+            isSwitching = true;
+            isDesktopMode = !isDesktopMode;
+
+            // Show Blur/Glitch Overlay
+            switchOverlay.classList.add('active');
+            
+            // Temporary disable zoom while switching
+            disableZoom();
+
+            if (isDesktopMode) {
+                switchTerminalText.innerText = "ACTIVATING WORKSTATION MODE...";
+                switchTerminalText.style.color = "#ff00ea";
+                scanLine.style.background = "#ff00ea";
+                scanLine.style.boxShadow = "0 0 20px #ff00ea, 0 0 40px #ff00ea";
+                switchRing.style.borderColor = "rgba(255, 0, 234, 0.3)";
+            } else {
+                switchTerminalText.innerText = "RESTORING MOBILE LINK...";
+                switchTerminalText.style.color = "#00e5ff";
+                scanLine.style.background = "#00e5ff";
+                scanLine.style.boxShadow = "0 0 20px #00e5ff, 0 0 40px #00e5ff";
+                switchRing.style.borderColor = "rgba(0, 229, 255, 0.3)";
+            }
+
+            // Wait for overlay to fade in completely (400ms), then resize iframe instantly behind it
+            setTimeout(() => {
+                if (isDesktopMode) {
+                    setDesktopMode();
+                    floatingToggle.innerText = "MOB";
+                    floatingToggle.style.borderColor = "#ff00ea";
+                    floatingToggle.style.color = "#ff00ea";
+                    floatingToggle.style.boxShadow = "0 0 15px rgba(255, 0, 234, 0.5), inset 0 0 8px rgba(255, 0, 234, 0.4)";
+                } else {
+                    setMobileMode();
+                    floatingToggle.innerText = "PC";
+                    floatingToggle.style.borderColor = "#00e5ff";
+                    floatingToggle.style.color = "#00e5ff";
+                    floatingToggle.style.boxShadow = "0 0 15px rgba(0, 229, 255, 0.5), inset 0 0 8px rgba(0, 229, 255, 0.4)";
+                }
+
+                // Keep overlay for a brief moment for aesthetic feel, then hide
+                setTimeout(() => {
+                    switchOverlay.classList.remove('active');
+                    setTimeout(() => { isSwitching = false; }, 400); // Unlock toggle after fade out
+                }, 600); 
+
+            }, 400);
+        }
+
+        // -----------------------------------------
+        // DRAG & TOGGLE LOGIC FOR THE BUTTON
+        // -----------------------------------------
+        let isDragging = false;
+        let startX, startY, initialLeft, initialTop;
+        let dragThreshold = 5; 
+
+        floatingToggle.addEventListener('mousedown', dragStart);
+        floatingToggle.addEventListener('touchstart', dragStart, {passive: false});
+
+        function dragStart(e) {
+            if (isSwitching) return;
+            isDragging = false;
+            if (e.type === "touchstart") {
+                startX = e.touches[0].clientX;
+                startY = e.touches[0].clientY;
+            } else {
+                startX = e.clientX;
+                startY = e.clientY;
+            }
+            initialLeft = floatingToggle.offsetLeft;
+            initialTop = floatingToggle.offsetTop;
+
+            document.addEventListener('mousemove', drag);
+            document.addEventListener('touchmove', drag, {passive: false});
+            document.addEventListener('mouseup', dragEnd);
+            document.addEventListener('touchend', dragEnd);
+        }
+
+        function drag(e) {
+            let currentX, currentY;
+            if (e.type === "touchmove") {
+                currentX = e.touches[0].clientX;
+                currentY = e.touches[0].clientY;
+            } else {
+                currentX = e.clientX;
+                currentY = e.clientY;
+            }
+
+            let diffX = currentX - startX;
+            let diffY = currentY - startY;
+
+            if (Math.abs(diffX) > dragThreshold || Math.abs(diffY) > dragThreshold) {
+                isDragging = true;
+                e.preventDefault(); 
+            }
+
+            if (isDragging) {
+                let newX = initialLeft + diffX;
+                let newY = initialTop + diffY;
+
+                newX = Math.max(0, Math.min(newX, window.innerWidth - 50));
+                newY = Math.max(0, Math.min(newY, window.innerHeight - 50));
+
+                floatingToggle.style.left = newX + "px";
+                floatingToggle.style.top = newY + "px";
+                floatingToggle.style.bottom = "auto";
+                floatingToggle.style.right = "auto";
+            }
+        }
+
+        function dragEnd() {
+            document.removeEventListener('mousemove', drag);
+            document.removeEventListener('touchmove', drag);
+            document.removeEventListener('mouseup', dragEnd);
+            document.removeEventListener('touchend', dragEnd);
+
+            if (!isDragging && !isSwitching) {
+                toggleMode();
+            }
+        }
+    </script>
+</body>
+</html>
